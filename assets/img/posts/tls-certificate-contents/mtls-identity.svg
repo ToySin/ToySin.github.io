@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <title>mTLS에서 TLS 라이브러리는 클라이언트 인증서가 진짜인지 검증하고, 인증서의 어떤 부분을 신원으로 쓸지는 서버가 직접 결정한다</title>
+  <defs>
+    <marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="380" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <text x="40" y="56" font-size="22" font-weight="700" fill="#0f172a">mTLS 클라이언트 신원은 누가 정하나</text>
+  <text x="40" y="84" font-size="15" fill="#64748b">검증은 라이브러리, 해석은 서버</text>
+
+  <!-- client cert -->
+  <rect x="40" y="130" width="200" height="150" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="140" y="164" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">클라이언트 인증서</text>
+  <g font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="14" fill="#475569">
+    <rect x="60" y="184" width="160" height="30" rx="6" fill="#f1f5f9"/><text x="76" y="204">SAN</text>
+    <rect x="60" y="222" width="160" height="30" rx="6" fill="#f1f5f9"/><text x="76" y="242">Subject (CN)</text>
+  </g>
+
+  <line x1="240" y1="205" x2="292" y2="205" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <!-- TLS library -->
+  <rect x="296" y="130" width="280" height="150" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="436" y="164" font-size="16" font-weight="700" fill="#15803d" text-anchor="middle">TLS 라이브러리</text>
+  <text x="436" y="200" font-size="15" fill="#14532d" text-anchor="middle">인증서 검증</text>
+  <text x="436" y="226" font-size="15" fill="#14532d" text-anchor="middle">"진또배기인가?"</text>
+
+  <line x1="576" y1="205" x2="628" y2="205" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <!-- server -->
+  <rect x="632" y="130" width="288" height="150" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="776" y="164" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">서버 (직접 꺼내서 해석)</text>
+  <text x="776" y="196" font-size="15" fill="#1e3a8a" text-anchor="middle">"인증서의 어떤 부분을</text>
+  <text x="776" y="218" font-size="15" fill="#1e3a8a" text-anchor="middle">신원으로 써먹을래?"</text>
+  <g font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">
+    <rect x="700" y="236" width="64" height="28" rx="14" fill="#ffffff" stroke="#3b82f6"/><text x="732" y="255">SAN?</text>
+    <rect x="788" y="236" width="64" height="28" rx="14" fill="#ffffff" stroke="#3b82f6"/><text x="820" y="255">CN?</text>
+  </g>
+
+  <!-- notes -->
+  <text x="296" y="320" font-size="15" font-weight="700" fill="#15803d">✓ 검증해 줬으니 내용은 믿어도 된다</text>
+  <text x="632" y="320" font-size="15" font-weight="700" fill="#1d4ed8">따로 결정해야 하는 부분</text>
+</svg>

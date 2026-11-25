@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <title>trust store에 GTS Root R4가 있는 장비는 GTS Root R4에서 체인이 끝나고, 없는 오래된 장비는 depth 2 인증서를 따라 GlobalSign Root CA까지 이어진다</title>
+  <defs>
+    <marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="560" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+  <line x1="480" y1="116" x2="480" y2="530" stroke="#e2e8f0" stroke-width="2"/>
+
+  <text x="40" y="56" font-size="22" font-weight="700" fill="#0f172a">depth 2를 하나 더 보내주는 이유</text>
+  <text x="40" y="84" font-size="15" fill="#64748b">화살표: 인증서 → 그 인증서를 서명한 CA (i)</text>
+
+  <!-- ===== left: has GTS Root R4 ===== -->
+  <text x="40" y="140" font-size="17" font-weight="700" fill="#0f172a">trust store에 GTS Root R4가 있는 장비</text>
+
+  <rect x="40" y="160" width="400" height="46" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="60" y="189" font-size="15" fill="#64748b">depth 0</text>
+  <text x="140" y="189" font-size="16" font-weight="700" fill="#0f172a">www.google.com</text>
+  <line x1="240" y1="206" x2="240" y2="230" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="40" y="232" width="400" height="46" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="60" y="261" font-size="15" fill="#64748b">depth 1</text>
+  <text x="140" y="261" font-size="16" font-weight="700" fill="#0f172a">WE2</text>
+  <line x1="240" y1="278" x2="240" y2="302" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="40" y="304" width="400" height="92" rx="10" fill="#faf5ff" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="56" y="326" font-size="14" font-weight="700" fill="#7c3aed">trust store</text>
+  <rect x="60" y="336" width="360" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="240" y="364" font-size="16" font-weight="700" fill="#15803d" text-anchor="middle">GTS Root R4</text>
+
+  <text x="40" y="440" font-size="15" font-weight="700" fill="#15803d">✓ trust store의 GTS Root R4까지 이어진다</text>
+
+  <!-- ===== right: old device without GTS Root R4 ===== -->
+  <text x="520" y="140" font-size="17" font-weight="700" fill="#0f172a">GTS Root R4가 없는 오래된 장비</text>
+
+  <rect x="520" y="160" width="400" height="46" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="540" y="189" font-size="15" fill="#64748b">depth 0</text>
+  <text x="620" y="189" font-size="16" font-weight="700" fill="#0f172a">www.google.com</text>
+  <line x1="720" y1="206" x2="720" y2="230" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="520" y="232" width="400" height="46" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="540" y="261" font-size="15" fill="#64748b">depth 1</text>
+  <text x="620" y="261" font-size="16" font-weight="700" fill="#0f172a">WE2</text>
+  <line x1="720" y1="278" x2="720" y2="302" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="520" y="304" width="400" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="540" y="331" font-size="15" fill="#64748b">depth 2</text>
+  <text x="620" y="331" font-size="16" font-weight="700" fill="#1d4ed8">GTS Root R4</text>
+  <text x="620" y="355" font-size="14" fill="#1e3a8a">i: GlobalSign Root CA</text>
+  <line x1="720" y1="368" x2="720" y2="392" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="520" y="394" width="400" height="92" rx="10" fill="#faf5ff" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="536" y="416" font-size="14" font-weight="700" fill="#7c3aed">trust store</text>
+  <rect x="540" y="426" width="360" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="720" y="454" font-size="16" font-weight="700" fill="#15803d" text-anchor="middle">GlobalSign Root CA</text>
+
+  <text x="520" y="522" font-size="15" font-weight="700" fill="#15803d">✓ depth 2를 따라 GlobalSign Root CA까지 이어진다</text>
+</svg>

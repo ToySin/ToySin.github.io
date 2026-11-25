@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690" width="960" height="690" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <title>www.google.com 인증서 체인: 앞 인증서의 i(Issuer)와 다음 인증서의 s(Subject)가 일치하며 GlobalSign Root CA까지 이어진다</title>
+
+  <!-- card background so the figure reads the same in light and dark themes -->
+  <rect x="0" y="0" width="960" height="690" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <text x="40" y="56" font-size="22" font-weight="700" fill="#0f172a">www.google.com 인증서 체인</text>
+  <text x="40" y="84" font-size="15" fill="#64748b">0: i랑 1: s랑 글자 하나 틀리지 않고 일치해야 이어진다</text>
+
+  <!-- ===== depth 0 ===== -->
+  <text x="40" y="164" font-size="16" font-weight="700" fill="#0f172a">depth 0</text>
+  <text x="40" y="188" font-size="14" fill="#64748b">Server</text>
+  <rect x="170" y="130" width="690" height="84" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="182" y="176" width="666" height="28" rx="5" fill="#eff6ff"/>
+  <g font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="15" fill="#0f172a">
+    <text x="194" y="164">s: CN = www.google.com</text>
+    <text x="194" y="196"><tspan fill="#1d4ed8" font-weight="700">i:</tspan> C = US, O = Google Trust Services, CN = WE2</text>
+  </g>
+
+  <!-- ===== depth 1 ===== -->
+  <text x="40" y="294" font-size="16" font-weight="700" fill="#0f172a">depth 1</text>
+  <text x="40" y="318" font-size="14" fill="#64748b">Intermediate</text>
+  <rect x="170" y="260" width="690" height="84" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="182" y="274" width="666" height="28" rx="5" fill="#eff6ff"/>
+  <rect x="182" y="306" width="666" height="28" rx="5" fill="#eff6ff"/>
+  <g font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="15" fill="#0f172a">
+    <text x="194" y="294"><tspan fill="#1d4ed8" font-weight="700">s:</tspan> C = US, O = Google Trust Services, CN = WE2</text>
+    <text x="194" y="326"><tspan fill="#1d4ed8" font-weight="700">i:</tspan> C = US, O = Google Trust Services LLC, CN = GTS Root R4</text>
+  </g>
+
+  <!-- ===== depth 2 ===== -->
+  <text x="40" y="424" font-size="16" font-weight="700" fill="#0f172a">depth 2</text>
+  <text x="40" y="448" font-size="14" fill="#64748b">Root</text>
+  <text x="40" y="468" font-size="14" fill="#64748b">(GTS Root R4)</text>
+  <rect x="170" y="390" width="690" height="84" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="182" y="404" width="666" height="28" rx="5" fill="#eff6ff"/>
+  <rect x="182" y="436" width="666" height="28" rx="5" fill="#eff6ff"/>
+  <g font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="15" fill="#0f172a">
+    <text x="194" y="424"><tspan fill="#1d4ed8" font-weight="700">s:</tspan> C = US, O = Google Trust Services LLC, CN = GTS Root R4</text>
+    <text x="194" y="456"><tspan fill="#1d4ed8" font-weight="700">i:</tspan> C = BE, O = GlobalSign nv-sa, OU = Root CA, CN = GlobalSign Root CA</text>
+  </g>
+
+  <!-- ===== trust store ===== -->
+  <text x="40" y="554" font-size="16" font-weight="700" fill="#7c3aed">trust store</text>
+  <text x="40" y="578" font-size="14" fill="#64748b">서버가 안 보냄</text>
+  <rect x="170" y="520" width="690" height="84" rx="10" fill="#faf5ff" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="194" y="554" font-size="17" font-weight="700" fill="#6d28d9">GlobalSign Root CA</text>
+  <text x="194" y="584" font-size="14" fill="#64748b">Root CA는 서버가 보내주지 않고 trust store에서 꺼내 쓴다</text>
+
+  <!-- ===== i -> next s match brackets ===== -->
+  <g fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round">
+    <path d="M850,190 H884 V288 H850"/>
+    <path d="M850,320 H884 V418 H850"/>
+    <path d="M850,450 H884 V548 H862"/>
+  </g>
+  <g font-size="15" font-weight="700" fill="#15803d">
+    <text x="892" y="244">일치</text>
+    <text x="892" y="374">일치</text>
+    <text x="892" y="504">일치</text>
+  </g>
+
+  <text x="40" y="650" font-size="15" fill="#334155">GTS Root R4가 trust store에 없는 오래된 장비도 GlobalSign Root CA로 이어지도록 depth 2를 하나 더 보내준다</text>
+</svg>
