@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif">
+  <title>요청자에서 RA, CA를 거쳐 인증서가 발급되는 경로와 RA, KMS, CA 키에 대한 공격 지점</title>
+  <defs>
+    <marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="480" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <text x="40" y="56" font-size="22" font-weight="700" fill="#0f172a">CA 발급 경로와 공격 지점</text>
+  <text x="40" y="84" font-size="15" fill="#64748b">CA 키 유출 = 공격자가 원하는 대로 인증서를 발급할 수 있는 것</text>
+
+  <!-- flow -->
+  <rect x="40" y="120" width="150" height="80" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="115" y="166" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">요청자</text>
+  <line x1="190" y1="160" x2="246" y2="160" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="250" y="120" width="230" height="80" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="365" y="152" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">RA</text>
+  <text x="365" y="178" font-size="14" fill="#1e3a8a" text-anchor="middle">신원 파악 · 발급 승인</text>
+  <line x1="480" y1="160" x2="526" y2="160" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="530" y="120" width="230" height="80" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="645" y="152" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">CA</text>
+  <text x="645" y="178" font-size="14" fill="#1e3a8a" text-anchor="middle">승인된 요청에 서명만</text>
+  <line x1="760" y1="160" x2="806" y2="160" stroke="#1e293b" stroke-width="2" marker-end="url(#a-dark)"/>
+
+  <rect x="810" y="120" width="110" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="865" y="166" font-size="16" font-weight="700" fill="#15803d" text-anchor="middle">인증서</text>
+
+  <!-- key store under CA -->
+  <line x1="645" y1="200" x2="645" y2="236" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="530" y="236" width="230" height="84" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="645" y="266" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">CA 키: HSM / KMS</text>
+  <text x="645" y="290" font-size="14" fill="#64748b" text-anchor="middle">키를 꺼내지 않고</text>
+  <text x="645" y="308" font-size="14" fill="#64748b" text-anchor="middle">내부적으로 서명만</text>
+
+  <!-- attack points: RA -->
+  <line x1="365" y1="200" x2="365" y2="236" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="250" y="236" width="230" height="124" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="6 4"/>
+  <text x="266" y="262" font-size="14" font-weight="700" fill="#b91c1c">RA를 속이기</text>
+  <g font-size="14" fill="#b91c1c">
+    <text x="266" y="286">· RA 관리자 권한 탈취</text>
+    <text x="266" y="308">· 신원 속이기</text>
+    <text x="266" y="330">· 정책이 잘못되어</text>
+    <text x="276" y="350">CA 인증서 발급</text>
+  </g>
+
+  <!-- attack points: key -->
+  <line x1="645" y1="320" x2="645" y2="344" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="530" y="344" width="230" height="108" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="6 4"/>
+  <g font-size="14" fill="#b91c1c">
+    <text x="546" y="370" font-weight="700">· KMS 사용 권한 획득</text>
+    <text x="556" y="390">→ 기록이 남아 추적 가능</text>
+    <text x="546" y="418" font-weight="700">· 키 자체 유출</text>
+    <text x="556" y="438">→ 소리 소문도 없다 (최최악)</text>
+  </g>
+</svg>
