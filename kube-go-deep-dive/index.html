@@ -127,6 +127,20 @@ input[type="checkbox"] { accent-color: var(--green); cursor: pointer; }
 code { font: .86em var(--mono); background: #e3e9df; padding: .12em .25em; border-radius: 3px; }
 pre { margin: .85rem 0 0; padding: .9rem 1rem; border-radius: 8px; background: #1c3028; color: #edf1e5; overflow: auto; line-height: 1.6; }
 pre code { background: none; padding: 0; }
+.source-excerpt { margin: .95rem 0 .75rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.source-excerpt figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .65rem; padding: .55rem .75rem; background: var(--surface); font-size: .8rem; }
+.source-excerpt figcaption strong { overflow-wrap: anywhere; }
+.source-excerpt figcaption a { text-underline-offset: .18em; font-family: var(--mono); }
+.source-excerpt pre { margin: 0; border-radius: 0; padding: .7rem .75rem; }
+.source-excerpt pre:focus-visible { outline: 2px solid #b6d592; outline-offset: -3px; }
+.excerpt-line::before { content: attr(data-line); display: inline-block; width: 4.1em; padding-right: .75em; color: #adc5b7; text-align: right; user-select: none; }
+.excerpt-gap { color: #adc5b7; }
+.reading-notes { margin: .7rem 0 0; padding-left: 1.25rem; line-height: 1.75; overflow-wrap: anywhere; }
+.reading-notes li + li { margin-top: .36rem; }
+.reading-notes a { font-weight: 650; text-underline-offset: .23em; }
+.case-heading { margin: .85rem 0 0; font-size: .84rem; }
+.reader .example-heading { margin: .95rem 0 0; font-size: .84rem; }
+.example-heading + pre { margin-top: .4rem; }
 .sources { list-style: none; margin: .62rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .5rem; }
 .sources a { display: inline-block; border: 1px solid var(--line); border-radius: 5px; padding: .35rem .5rem; background: var(--surface); text-decoration: none; font-size: .77rem; }
 .sources a:hover { text-decoration: underline; }
@@ -393,7 +407,7 @@ resource-version|api|resourceVersion은 무엇을 표시하나|5
 «ObjectMeta»의 필드 주석과 API 개념 문서의 버전 매개변수 표를 비교해서 읽자. [[watch]]에서는 List 응답의 버전, [[conflict]]에서는 수정에 사용한 객체의 버전이 등장한다.
 Pod의 resourceVersion으로 컨트롤러가 spec을 처리한 세대를 알 수 있을까?
 Deployment처럼 해당 필드가 정의된 리소스에서는 «observedGeneration»을 «generation»과 비교한다. resourceVersion은 객체의 버전 표식으로 별도 역할이다.
-k:staging/src/k8s.io/apimachinery/pkg/apis/meta/v1/types.go#L73|ObjectMeta.ResourceVersion
+k:staging/src/k8s.io/apimachinery/pkg/apis/meta/v1/types.go#L172|ObjectMeta.ResourceVersion
 https://kubernetes.io/docs/reference/using-api/api-concepts/#resource-versions|공식 문서 · resource versions
 ---
 watch|api|List에서 Watch로 잇기|6
@@ -594,6 +608,400 @@ kubectl -n "$ns" describe deployment "$deployment"
 kubectl -n "$ns" get rs,pods -o wide
 kubectl -n "$ns" describe pod "$pod"
 </script>
+<script type="text/plain" id="reading-guide-data">
+slice|growslice|g:src/runtime/slice.go#L179-L286
+«oldLen»은 새 길이에서 이번에 붙일 개수를 뺀 값이다. 예제의 «append»는 «newLen=2», «num=1»로 들어오므로 기존 원소 한 개가 복사 범위다. «nextslicecap»은 그 새 길이를 수용할 용량을 계산한다.
+«memmove»는 기존 배열에서 새 배열 «p»로 «lenmem» 바이트를 옮긴다. «lenmem»은 기존 원소 수에 원소 하나의 크기를 곱한 값이다. 반환된 슬라이스는 «p»를 가리키고, 호출한 «append»가 그 뒤에 새 원소를 쓴다.
+179|oldLen := newLen - num
+…
+201|newcap := nextslicecap(newLen, oldCap)
+…
+284|memmove(p, oldPtr, lenmem)
+285|
+286|return slice{p, newLen, newcap}
+---
+map|runtime_mapaccess2|g:src/internal/runtime/maps/runtime.go#L159-L163
+이 분기는 작은 map을 조회한다. 키를 찾지 못하면 zero value를 담은 메모리와 «false», 찾으면 슬롯의 값과 «true»를 돌려준다.
+값이 실제로 0인 슬롯도 «elem, true» 경로를 탄다. 그래서 값이 같은 두 조회를 «ok»로 구별할 수 있다.
+159|_, elem, ok := m.getWithKeySmall(typ, hash, key)
+160|if !ok {
+161|    return unsafe.Pointer(&zeroVal[0]), false
+162|}
+163|return elem, true
+---
+interface|getitab|g:src/runtime/iface.go#L64-L67
+«find»의 입력은 목표 interface «inter»와 구체 타입 «typ»이다. 이 타입 쌍으로 메서드 테이블을 찾는 동안 구체 값의 포인터는 입력에 들어오지 않는다.
+예제에서 값 포인터가 nil이어도 타입은 «*MyError»로 정해져 있다. getitab은 런타임이 타입 정보를 다루는 한 경로이고, interface와 nil의 비교 규칙은 아래 명세에서 확인할 수 있다.
+64|t := (*itabTableType)(atomic.Loadp(unsafe.Pointer(&itabTable)))
+65|if m = t.find(inter, typ); m != nil {
+66|    goto finish
+67|}
+---
+errors|errors.is|g:src/errors/wrap.go#L56-L67
+현재 노드는 직접 비교와 사용자 정의 «Is»를 거친다. 둘 다 매칭되지 않고 «Unwrap() error»가 있으면 다음 반복에서 안쪽 에러를 검사한다.
+«fmt.Errorf»가 만든 래퍼에서 «io.EOF»까지 내려갈 수 있는 이유가 이 «err = x.Unwrap()» 대입이다. «Unwrap() []error»를 구현한 에러는 아래 원본의 다음 분기에서 자식별로 확인한다.
+56|if targetComparable && err == target {
+57|    return true
+58|}
+59|if x, ok := err.(interface{ Is(error) bool }); ok && x.Is(target) {
+60|    return true
+…
+63|case interface{ Unwrap() error }:
+64|    err = x.Unwrap()
+65|    if err == nil {
+66|        return false
+67|    }
+---
+goroutine|schedule|g:src/runtime/proc.go#L4164-L4230
+«findRunnable»은 실행할 G를 골라 «gp»에 담는다. «execute»는 현재 M에서 골라진 G를 실행시키는 단계다.
+P 하나의 실행 권한으로도 이 과정은 여러 번 반복된다. 어떤 G가 채널에서 기다리게 됐을 때 다음 G를 고를 수 있는 이유를 [[channel]]의 대기 경로와 연결해 보자.
+4164|gp, inheritTime, tryWakeP := findRunnable() // blocks until work is available
+…
+4230|execute(gp, inheritTime)
+---
+channel|chansend|g:src/runtime/chan.go#L236-L273
+«qcount»는 이미 들어 있는 원소 수, «dataqsiz»는 버퍼 용량이다. 공간이 있으면 «typedmemmove»로 원소를 버퍼에 복사하고 카운트를 올린 뒤 돌아간다.
+아래 예제의 두 번째 송신은 «1 < 1» 검사를 통과할 수 없다. 일반적인 블로킹 송신은 «sendq»에 자신을 등록하고 수신자가 깨우기를 기다린다.
+236|if c.qcount < c.dataqsiz {
+…
+242|    typedmemmove(c.elemtype, qp, ep)
+243|    c.sendx++
+…
+247|    c.qcount++
+248|    unlock(&c.lock)
+249|    return true
+…
+273|c.sendq.enqueue(mysg)
+---
+channel-close|chanrecv|g:src/runtime/chan.go#L588-L597
+채널이 닫혔고 버퍼까지 비어 있을 때 수신 결과의 공간을 zero value로 지운다. 닫힌 직후에도 버퍼에 값이 남아 있으면 이 분기를 건너뛴다.
+여기서 내부 반환값 «true, false»는 각각 수신 동작이 완료됐다는 뜻과 실제 값은 받지 않았다는 뜻이다. 사용자 코드의 «v, ok := <-ch»에서는 뒤의 «false»가 «ok»가 된다.
+588|if c.closed != 0 {
+589|    if c.qcount == 0 {
+…
+594|        if ep != nil {
+595|            typedmemclr(c.elemtype, ep)
+596|        }
+597|        return true, false
+---
+select|selectgo|g:src/runtime/select.go#L191-L194
+새 후보 «i»를 임의 위치 «j»에 끼워 넣으면서 후보 검사 순서를 섞는다. 코드에 먼저 적힌 case를 항상 먼저 검사하는 순서가 아니다.
+따라서 아래 코드에서 취소 채널이 닫혀 있어도 «out»에 보낼 수 있다면 송신이 선택될 수 있다. 호출자가 송신 이후에도 취소를 관찰해야 할지 판단하는 지점이다.
+191|j := cheaprandn(uint32(norder + 1))
+192|pollorder[norder] = pollorder[j]
+193|pollorder[j] = uint16(i)
+194|norder++
+---
+context|cancelCtx.cancel|g:src/context/context.go#L563-L572
+«Done()» 채널이 이미 있으면 «close(d)»로 대기 중인 고루틴을 깨운다. 아직 만들어지지 않았으면 나중에 «Done()»을 부르는 쪽에 이미 닫힌 채널을 건넨다.
+그 다음 순회 대상은 «c.children»이다. 부모 취소는 자식으로 이어지고, 자식에만 취소를 걸면 그 자식의 하위에서 순회가 끝난다.
+563|d, _ := c.done.Load().(chan struct{})
+564|if d == nil {
+565|    c.done.Store(closedchan)
+566|} else {
+567|    close(d)
+568|}
+569|for child := range c.children {
+…
+571|    child.cancel(false, err, cause)
+572|}
+---
+mutex|Mutex.Lock|g:src/internal/sync/mutex.go#L63-L70
+CAS는 상태가 0일 때만 잠금 비트를 세운다. 두 고루틴이 동시에 이 경로를 시도해도 성공한 쪽만 바로 돌아가 임계 구역에 들어간다.
+경합한 쪽은 «lockSlow»로 넘어간다. 같은 불변식에 접근하는 모든 경로가 같은 Mutex를 사용해야 이 순서가 유효하다.
+63|if atomic.CompareAndSwapInt32(&m.state, 0, mutexLocked) {
+…
+67|    return
+68|}
+…
+70|m.lockSlow()
+---
+happens-before|예제에서 볼 순서
+송신자에서 «x = 42»가 «ready <- …»보다 앞서고, 수신자에서 «<-ready» 완료가 «fmt.Println(x)»보다 앞선다. 채널 통신이 두 고루틴 사이의 순서를 연결한다.
+«ready»가 버퍼를 가지고 있어 송신자가 수신 전에 진행해도 이 연결은 성립한다. 반대로 채널 통신을 빼고 «time.Sleep»으로 기다리면 메모리 모델상 같은 보장을 얻을 수 없다.
+---
+defer|deferproc|g:src/runtime/panic.go#L360-L363
+런타임 경로는 새 defer «d»의 다음 항목으로 이전 목록의 첫 항목을 연결하고, «d»를 새 첫 항목에 둔다. 나중에 등록한 호출이 앞에 쌓이는 구조다.
+예제의 두 호출은 실행 순서뿐 아니라 값을 읽는 때도 다르다. «Println(n)»의 인자는 등록 시 평가되고, 클로저 본문 속 «n»은 클로저 호출 때 읽는다.
+360|d := newdefer()
+361|d.link = gp._defer
+362|gp._defer = d
+363|d.fn = fn
+---
+escape|escape analysis의 outlives 검사|g:src/cmd/compile/internal/escape/solve.go#L116-L127
+«outlives(root, l)»은 주소가 흘러간 위치가 원래 변수 «l»보다 오래 살아남을 수 있는지 확인한다. 그럴 수 있으면 «attrEscapes»를 켜서 힙에 둘 대상으로 표시한다.
+예제의 «pointer»는 «x»의 주소를 호출자에게 넘긴다. 빌드 결과에서 «x escapes to heap» 메시지가 함수 본문을 가리키는지, 인라이닝된 호출부를 가리키는지 줄 번호로 구분해 보자.
+116|if b.outlives(root, l) {
+…
+127|    newAttrs |= attrEscapes | attrPersists | attrMutates | attrCalls
+---
+gc|gcStart|g:src/runtime/mgc.go#L916-L919
+«_GCmark» 단계에 들어간 뒤 «gcPrepareMarkRoots»에서 루트 스캔 작업을 준비한다. 스택이나 전역에 남은 참조에서 도달 가능한 힙 객체가 여기서 시작하는 추적의 대상이다.
+길이가 16인 슬라이스도 포인터가 큰 배열 내부를 가리키면 그 배열을 살려 둔다. 길이와 용량은 사용할 수 있는 범위를 제한하고, 참조가 가리키는 할당 단위는 따로 유지된다.
+916|setGCPhase(_GCmark)
+…
+919|gcPrepareMarkRoots()
+---
+heap-profile|writeHeap · writeAlloc|g:src/runtime/pprof/pprof.go#L621-L629
+두 프로필은 «writeHeapInternal»을 공유한다. «allocs» 쪽은 «alloc_space»를 기본 지표로 넘기고, heap 쪽은 기본 힙 표시인 «inuse_space»를 따른다.
+예를 들어 1MB짜리 임시 버퍼를 100번 만들고 모두 버렸다면, 표본 오차를 제외하고 그 경로의 누적 할당은 약 100MB지만 현재 살아 있는 버퍼는 없다. 아래 명령은 같은 프로필 파일을 두 기준으로 읽는다.
+621|func writeHeap(w io.Writer, debug int) error {
+622|    return writeHeapInternal(w, debug, "")
+623|}
+…
+627|func writeAlloc(w io.Writer, debug int) error {
+628|    return writeHeapInternal(w, debug, "alloc_space")
+629|}
+---
+trace|타임라인에서 볼 구간
+고루틴이 «runnable» 상태로 12ms 머무른 뒤 1ms 실행됐다면 12ms는 실행 순서를 기다린 시간이다. 같은 구간이 «blocked»라면 채널·락·I/O 등에서 깨우기를 기다렸다는 뜻이다.
+trace에서 그 고루틴을 선택하고 깨어난 시점과 실제 실행한 시점 사이를 확인하자. CPU 프로필에는 후자의 실행 시간만 샘플로 잡힐 수 있다.
+---
+control-plane|Pod 하나에서 확인할 필드
+처음 생성된 Pod는 «metadata.uid»가 있고 «spec.nodeName»이 비어 있을 수 있다. «spec.nodeName»이 채워지면 받아서 실행할 노드가 정해진 상태다.
+그 다음 «status.containerStatuses»와 «status.conditions»를 보면 앱 컨테이너의 시작 여부와 Pod의 준비 여부를 따로 확인할 수 있다. 이 필드들은 [[spec-status]]에서 다시 나온다.
+---
+api-request|DefaultBuildHandlerChain|k:staging/src/k8s.io/apiserver/pkg/server/config.go#L1019-L1056
+오른쪽 «handler»를 새 함수가 감싼 뒤 다시 «handler»에 대입한다. 뒤에서 추가한 인증 래퍼가 바깥에 놓이므로 들어온 요청은 인증을 먼저 통과한다.
+인가 래퍼는 인증된 요청자의 정보를 바탕으로 동작한다. 리소스 쓰기에 적용되는 admission은 이 요청이 대상 API 처리 경로까지 도달한 뒤 실행된다.
+1019|handler = genericapifilters.WithAuthorization(handler, c.Authorization.Authorizer, c.Serializer)
+…
+1056|handler = genericapifilters.WithAuthentication(handler, c.Authentication.Authenticator, failedHandler, c.Authentication.APIAudiences, c.Authentication.RequestHeaderConfig)
+---
+etcd|store.GetList|k:staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go#L809-L898
+조회 기준 revision인 «withRev»가 정해지지 않았으면 etcd 응답의 revision을 기준으로 잡는다. 같은 목록의 후속 페이지에도 이 값을 유지한다.
+마지막 «UpdateList»에서 그 기준을 목록 메타데이터에 기록한다. 개별 객체에 찍힌 변경 버전과 목록 전체의 스냅샷 버전이 서로 다른 이유다.
+809|    if withRev == 0 {
+810|        withRev = getResp.Revision
+811|    }
+…
+898|return s.versioner.UpdateList(listObj, uint64(withRev), continueValue, remainingItemCount)
+---
+spec-status|Pod의 Spec과 Status|k:staging/src/k8s.io/api/core/v1/types.go#L5456-L5464
+«Spec»은 Pod에 어떤 컨테이너를 어떻게 실행할지 담고, «Status»는 실제 준비 여부나 각 컨테이너의 관측 상태를 담는다. 둘은 한 객체 안에 있어도 갱신 시점이 다를 수 있다.
+Deployment에서 «generation=7», «observedGeneration=6»이라면 현재 status는 아직 세대 7을 관찰했다고 표시하지 않은 상태다. 이때 이전 «availableReplicas»만 보고 새 rollout의 성공 여부를 판단할 수 없다.
+5456|Spec PodSpec `json:"spec,omitempty" protobuf:"bytes,2,opt,name=spec"`
+…
+5464|Status PodStatus `json:"status,omitempty" protobuf:"bytes,3,opt,name=status"`
+---
+resource-version|ObjectMeta.ResourceVersion|k:staging/src/k8s.io/apimachinery/pkg/apis/meta/v1/types.go#L172
+API 타입은 resourceVersion을 문자열로 노출한다. 예를 들어 갱신할 객체를 «Get»했으면 응답에 들어 있던 문자열을 유지한 채 변경을 제출한다.
+Watch를 열 때는 개별 Pod의 버전 대신 보고 있던 목록 전체의 버전이 필요할 수 있다. [[etcd]]와 [[watch]]에서 그 버전의 생산자와 소비자를 확인할 수 있다.
+172|ResourceVersion string `json:"resourceVersion,omitempty" protobuf:"bytes,6,opt,name=resourceVersion"`
+---
+watch|ListAndWatchWithContext · watch|c:tools/cache/reflector.go#L439-L527
+고전적인 경로에서는 «r.list(ctx)»가 초기 객체 상태와 기준 버전을 채운 뒤 Watch로 넘어간다. 새 Watch를 만들 때 옵션의 «ResourceVersion»에 마지막으로 동기화한 버전을 넣는다.
+Watch 연결이 끊겼어도 이력이 남아 있으면 마지막 버전부터 이어받을 수 있다. 처음 상태를 스트리밍으로 받는 WatchList 경로도 있어서, 발췌의 «fallbackToList»는 일반 List를 타는 경우를 가리킨다.
+439|if fallbackToList {
+440|    err = r.list(ctx)
+441|    if err != nil {
+…
+447|return r.watchWithResync(ctx, w)
+…
+527|            ResourceVersion: r.LastSyncResourceVersion(),
+---
+conflict|RetryOnConflict|c:util/retry/util.go#L103-L105
+«OnError»가 재시도 여부를 판단할 때 «errors.IsConflict»를 호출한다. 콜백에 넘긴 다른 종류의 에러는 이 충돌 재시도 조건을 충족하지 않는다.
+콜백 안에 «Get → 변경 계산 → Update»를 둘 이유가 여기 있다. 409가 난 한 번의 «Update»만 새로 호출하면 계속 같은 버전과 수정 내용을 보내게 된다.
+103|func RetryOnConflict(backoff wait.Backoff, fn func() error) error {
+104|    return OnError(backoff, errors.IsConflict, fn)
+105|}
+---
+ownership|OwnerReference.UID|k:staging/src/k8s.io/apimachinery/pkg/apis/meta/v1/types.go#L303-L306
+«Name»은 읽기 쉬운 이름이고 «UID»는 그 이름으로 만들어졌던 특정 객체를 식별한다. 참조에는 두 값이 함께 들어간다.
+«web» Deployment를 다시 만들면 이름은 같아도 UID가 달라진다. 종속 객체를 추적할 때 Pod labels를 매칭하는 것과 소유 관계를 읽는 것을 구별하자.
+303|Name string `json:"name" protobuf:"bytes,3,opt,name=name"`
+…
+306|UID types.UID `json:"uid" protobuf:"bytes,4,opt,name=uid,casttype=k8s.io/apimachinery/pkg/types.UID"`
+---
+pod|PodSpec의 Containers · Volumes|k:staging/src/k8s.io/api/core/v1/types.go#L4108-L4135
+«Volumes»는 Pod 단위로 선언한다. 각 컨테이너의 «volumeMounts»가 같은 볼륨 이름을 참조하면 그 저장소를 서로 다른 경로에 마운트하더라도 내용을 공유할 수 있다.
+네트워크 공유는 Pod 단위로 제공된다. 앱 컨테이너가 이미 «localhost:8080»을 쓰면 사이드카가 같은 주소와 포트를 다시 바인딩할 때 충돌한다.
+4108|Volumes []Volume `json:"volumes,omitempty" patchStrategy:"merge,retainKeys" patchMergeKey:"name" protobuf:"bytes,1,rep,name=volumes"`
+…
+4135|Containers []Container `json:"containers" patchStrategy:"merge" patchMergeKey:"name" protobuf:"bytes,2,rep,name=containers"`
+---
+deployment|syncDeployment|k:pkg/controller/deployment/deployment_controller.go#L679-L685
+Deployment의 «spec.strategy.type»이 롤링 업데이트면 컨트롤러는 «rolloutRolling»에 Deployment와 ReplicaSet 목록을 넘긴다.
+Pod 수를 직접 맞추는 다음 단계의 주체는 ReplicaSet 컨트롤러다. 안정 상태에서 Pod 하나를 지웠을 때 Deployment의 전략이 바뀌지 않아도 같은 ReplicaSet이 부족분을 채운다.
+679|switch d.Spec.Strategy.Type {
+680|case apps.RecreateDeploymentStrategyType:
+681|    return dc.rolloutRecreate(ctx, d, rsList, podMap)
+682|case apps.RollingUpdateDeploymentStrategyType:
+683|    return dc.rolloutRolling(ctx, d, rsList)
+684|}
+685|return fmt.Errorf("unexpected deployment strategy type: %s", d.Spec.Strategy.Type)
+---
+resources|fitsRequest|k:pkg/scheduler/framework/plugins/noderesources/fit.go#L670-L675
+비교 오른쪽이 «Allocatable - Requested»다. 예를 들어 allocatable이 2000m이고 앞선 Pod가 1700m를 요청했다면 새 Pod가 사용할 수 있는 배치 기준 여유는 300m다.
+새 Pod가 500m를 요청하면 이 분기에서 «Insufficient cpu»가 나올 수 있다. 노드가 지금 쓰고 있는 CPU나 새 Pod의 limit을 이 계산에 넣지 않는다.
+670|if podRequest.MilliCPU > 0 && podRequest.MilliCPU > (nodeInfo.GetAllocatable().GetMilliCPU()-nodeInfo.GetRequested().GetMilliCPU()) {
+671|    insufficientResources = append(insufficientResources, InsufficientResource{
+672|        ResourceName: v1.ResourceCPU,
+673|        Reason:       "Insufficient cpu",
+674|        Requested:    podRequest.MilliCPU,
+675|        Used:         nodeInfo.GetRequested().GetMilliCPU(),
+---
+scheduler|schedulePod|k:pkg/scheduler/schedule_one.go#L433-L460
+«findNodesThatFitPod»가 적합한 후보 목록을 만들고, «prioritizeNodes»의 입력이 바로 «feasibleNodes»다. Filter에서 빠진 노드는 이 호출의 입력에 들어오지 않는다.
+목록에 노드가 하나뿐이면 바로 선택할 수 있어서 Score를 건너뛴다. 여러 후보를 비교할 때만 점수가 선택에 필요하다.
+433|feasibleNodes, diagnosis, nodeHint, signature, err := sched.findNodesThatFitPod(ctx, fwk, state, pod)
+…
+448|if len(feasibleNodes) == 1 {
+449|    node := feasibleNodes[0].Node().Name
+…
+460|priorityList, err := prioritizeNodes(ctx, sched.Extenders, fwk, state, pod, feasibleNodes)
+---
+kubelet|Kubelet.SyncPod|k:pkg/kubelet/kubelet.go#L2155
+kubelet은 Pod 명세와 관측한 «podStatus», 이미지 접근에 쓸 «pullSecrets» 등을 런타임 관리자에게 건넨다. 이 호출 경계에서 노드가 실제로 컨테이너 상태를 맞추기 시작한다.
+«nodeName»이 있고 «ImagePullBackOff»가 보인다면 이 호출 이후 이미지가 준비되는 쪽을 조사한다. scheduler의 후보 점수는 이미 배치가 끝난 Pod의 이미지 결과와 무관하다.
+2155|result := kl.containerRuntime.SyncPod(sctx, pod, podStatus, pullSecrets, kl.crashLoopBackOff, restartingAllContainers)
+---
+probes|worker.doProbe|k:pkg/kubelet/prober/worker.go#L359-L365
+한 번 실패했더라도 연속 결과 수 «resultRun»이 «FailureThreshold» 미만이면 현재 저장된 probe 결과를 갱신하지 않고 돌아간다.
+임계값에 도달하면 결과 관리자가 새 상태를 받는다. 이 뒤 readiness 결과는 준비 상태에 쓰이고, liveness 실패는 컨테이너를 재시작하는 판단에 쓰인다.
+359|if (result == results.Failure && w.resultRun < int(w.spec.FailureThreshold)) ||
+360|    (result == results.Success && w.resultRun < int(w.spec.SuccessThreshold)) {
+361|    // Success or failure is below threshold - leave the probe state unchanged.
+362|    return true
+363|}
+364|
+365|w.resultsManager.Set(w.containerID, result, w.pod)
+---
+service|ServicePort|k:staging/src/k8s.io/api/core/v1/types.go#L6200-L6211
+«Port»는 Service에서 받는 숫자 포트다. «TargetPort»의 타입이 «IntOrString»이므로 Pod 컨테이너가 선언한 «http» 같은 포트 이름도 쓸 수 있다.
+«port: 80», «targetPort: 8080»이면 클라이언트가 보는 포트는 80이고 백엔드가 받는 포트는 8080이다. [[service-routing]]에서 목적지가 바뀌는 곳을 살펴보자.
+6200|Port int32 `json:"port" protobuf:"varint,3,opt,name=port"`
+…
+6211|TargetPort intstr.IntOrString `json:"targetPort,omitempty" protobuf:"bytes,4,opt,name=targetPort"`
+---
+endpoint-slice|EndpointConditions|k:staging/src/k8s.io/api/discovery/v1/types.go#L144-L157
+세 조건은 별도 필드다. 일반적인 자동 생성 EndpointSlice에서 종료 중인 endpoint는 «terminating: true»이고 «ready: false»로 표시돼도 «serving: true»일 수 있다.
+이 차이 덕분에 endpoint가 이미 사라진 상황, 앱이 준비되지 않은 상황, 종료하면서 연결을 정리하는 상황을 구별할 수 있다. «publishNotReadyAddresses»를 사용한 Service 등에서는 ready 처리에 예외가 있다.
+144|Ready *bool `json:"ready,omitempty" protobuf:"bytes,1,name=ready"`
+…
+152|Serving *bool `json:"serving,omitempty" protobuf:"bytes,2,name=serving"`
+…
+157|Terminating *bool `json:"terminating,omitempty" protobuf:"bytes,3,name=terminating"`
+---
+service-routing|syncProxyRules|k:pkg/proxy/iptables/proxier.go#L1352
+«-j DNAT --to-destination» 뒤의 «epInfo.String()»이 백엔드 IP와 포트를 담는다. 이 Go 코드는 해당 endpoint에 트래픽이 선택됐을 때 적용될 iptables 규칙을 만든다.
+규칙 설치 뒤 패킷마다 목적지를 바꾸는 쪽은 노드 커널이다. kube-proxy는 [[endpoint-slice]] 변경이 들어왔을 때 새 입력으로 규칙을 동기화한다.
+1352|args = append(args, "-m", protocol, "-p", protocol, "-j", "DNAT", "--to-destination", epInfo.String())
+---
+network-policy|연결 하나를 읽는 예
+프런트 Pod가 egress 격리되고 백엔드 Pod가 ingress 격리됐다고 하자. 이 연결에는 프런트 쪽의 목적지 허용과 백엔드 쪽의 출발지 허용이 각각 필요하다.
+양쪽 규칙을 읽을 때는 먼저 각 정책의 «podSelector»가 어느 Pod에 적용되는지 확인한다. 다음으로 «from»과 «to»가 실제 통신 상대를 포함하는지 보면 방향을 뒤집어 읽는 실수를 피할 수 있다.
+---
+pvc|syncClaim|k:pkg/controller/volume/persistentvolume/pv_controller.go#L251-L255
+컨트롤러는 바인딩 완료 annotation을 기준으로 초기 바인딩을 진행하는 경로와 완료된 연결을 확인하는 경로를 나눈다.
+초기 바인딩에서도 StorageClass가 «WaitForFirstConsumer»라면 소비 Pod의 배치 정보가 필요할 수 있다. 그래서 «Pending»일 때는 PVC 이벤트와 소비 Pod 존재 여부를 함께 확인한다.
+251|if !metav1.HasAnnotation(claim.ObjectMeta, storagehelpers.AnnBindCompleted) {
+252|    return ctrl.syncUnboundClaim(ctx, claim)
+253|} else {
+254|    return ctrl.syncBoundClaim(ctx, claim)
+255|}
+---
+finalizer|ShouldDeleteDuringUpdate|k:staging/src/k8s.io/apiserver/pkg/registry/generic/registry/store.go#L576-L585
+갱신할 객체에 finalizer가 남아 있으면 이 함수는 삭제를 미룬다. 다 제거됐더라도 기존 객체에 먼저 삭제가 요청돼 있어야 다음 검사로 넘어간다.
+삭제 유예 시간까지 끝나면 실제 삭제가 진행될 수 있다. 정리 담당자는 자기 finalizer만 걷어내고, 나머지 정리와 유예는 해당 상태에 맞춰 진행된다.
+576|if len(newMeta.GetFinalizers()) > 0 {
+…
+578|    return false
+579|}
+580|if oldMeta.GetDeletionTimestamp() == nil {
+…
+582|    return false
+583|}
+…
+585|return oldMeta.GetDeletionGracePeriodSeconds() == nil || *oldMeta.GetDeletionGracePeriodSeconds() == 0
+---
+crd|CustomResourceDefinitionSpec|k:staging/src/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1/types.go#L45-L60
+«group»이 «example.com», 리소스 복수형이 «backups», 공개 버전이 «v1»이면 API에 «/apis/example.com/v1/…/backups» 경로가 생길 수 있다. 중간 경로는 네임스페이스 범위 여부에 따라 정해진다.
+버전마다 스키마와 제공 여부를 정하므로 객체를 어떤 모양으로 받아들일지 표현할 수 있다. 객체가 저장된 뒤 어떤 작업을 실행할지는 [[reconcile]]의 코드에서 정한다.
+45|Group string `json:"group" protobuf:"bytes,1,opt,name=group"`
+…
+47|Names CustomResourceDefinitionNames `json:"names" protobuf:"bytes,3,opt,name=names"`
+…
+60|Versions []CustomResourceDefinitionVersion `json:"versions" protobuf:"bytes,7,rep,name=versions"`
+---
+informer|sharedIndexInformer.HandleDeltas|c:tools/cache/shared_informer.go#L720-L722
+«processDeltas»에는 informer 자신과 «s.indexer»가 함께 들어간다. 델타를 캐시에 반영한 뒤 informer의 이벤트 전달 메서드가 호출되는 흐름이다.
+공유 캐시의 읽기 결과는 마지막으로 반영된 변경까지만 보여 준다. 별도 API 쓰기가 완료됐다는 응답만으로 그 델타가 이미 여기까지 도착했다고 판단할 수 없다.
+720|if deltas, ok := obj.(Deltas); ok {
+721|    return processDeltas(s, s.indexer, deltas, isInInitialList)
+722|}
+---
+deepcopy|ObjectMeta.DeepCopyInto|k:staging/src/k8s.io/apimachinery/pkg/apis/meta/v1/zz_generated.deepcopy.go#L705-L711
+«make»로 목적지 map을 새로 만든 다음 항목을 하나씩 넣는다. 포인터 공유를 끊는 부분은 바깥 구조체 대입이 아니라 이 새 map 할당이다.
+복사본에서 «Labels["team"]»을 바꿔도 원본의 해당 항목은 유지된다. 생성기는 «Annotations»에도 같은 구조의 복사 코드를 만든다.
+705|if in.Labels != nil {
+706|    in, out := &in.Labels, &out.Labels
+707|    *out = make(map[string]string, len(*in))
+708|    for key, val := range *in {
+709|        (*out)[key] = val
+710|    }
+711|}
+---
+workqueue|Typed.Add · Typed.Done|c:util/workqueue/queue.go#L244-L298
+같은 키를 다시 «Add»하면 변경이 있었다는 뜻으로 «dirty»에 남긴다. 이미 처리 중이면 큐에 다시 밀어 넣기 전에 돌아간다.
+«Done»이 «processing»에서 키를 빼고 «dirty»를 검사한다. 처리 도중 변경이 왔으면 그때 다시 큐에 넣어서 다음 [[reconcile]]에서 최신 객체를 읽을 기회를 준다.
+244|q.dirty.Insert(item)
+245|if q.processing.Has(item) {
+246|    return
+247|}
+…
+295|q.processing.Delete(item)
+296|if q.dirty.Has(item) {
+297|    q.queue.Push(item)
+298|    q.cond.Signal()
+---
+reconcile|Request · TypedReconciler|r:pkg/reconcile/reconcile.go#L65-L126
+기본 «Request»는 네임스페이스와 이름을 묶은 키다. 그 키를 받은 «Reconcile»에서 대상 객체를 읽어야 현재 spec이나 삭제 상태를 알 수 있다.
+키 하나에 여러 변경이 합쳐져도 현재 상태에서 계산하면 처리할 목표를 정할 수 있다. 앞선 변경의 순서가 필요하다면 별도의 이력을 설계해야 한다.
+65|type Request struct {
+…
+67|    types.NamespacedName
+68|}
+…
+126|    Reconcile(context.Context, request) (Result, error)
+---
+idempotence|CreateOrPatch|r:pkg/controller/controllerutil/controllerutil.go#L383-L395
+«key»는 객체의 네임스페이스와 이름이다. 같은 입력을 처리할 때 키를 고정하면 다음 시도의 «Get»이 기존 자식을 찾을 수 있다. 없을 때의 분기에서만 새 객체를 생성한다.
+외부 시스템에도 같은 원리를 적용하려면 재시도에서 이전 결과를 찾을 수 있는 키가 필요하다. API 응답을 받은 직후 프로세스가 멈춰도 키는 같은 규칙으로 다시 계산할 수 있어야 한다.
+383|key := client.ObjectKeyFromObject(obj)
+384|if err := c.Get(ctx, key, obj); err != nil {
+385|    if !apierrors.IsNotFound(err) {
+386|        return OperationResultNone, err
+…
+393|    if err := c.Create(ctx, obj); err != nil {
+394|        return OperationResultNone, err
+395|    }
+---
+controller-context|reconcileHandler|r:pkg/internal/controller/controller.go#L473-L479
+컨트롤러는 reconcile마다 로그와 식별자를 붙인 «ctx»를 넘긴다. 새 context에 값을 추가하는 두 줄은 위에서 시작된 취소 범위를 그대로 이어받는다.
+그 값을 클라이언트 «Get(ctx, …)»에 그대로 건네면 작업이 멈출 때 API 호출도 취소를 관찰할 수 있다. 개별 요청만 더 짧게 제한하려면 이 «ctx»에서 timeout을 파생한다.
+473|ctx = logf.IntoContext(ctx, log)
+474|ctx = addReconcileID(ctx, reconcileID)
+…
+479|result, err := c.Reconcile(ctx, req)
+---
+retry|reconcileHandler의 재큐잉 분기|r:pkg/internal/controller/controller.go#L484-L503
+일반 에러 분기가 먼저 오고 «RateLimited: true»로 돌아간다. 에러와 «RequeueAfter»를 동시에 반환하면 에러 분기가 선택된다. «TerminalError»는 이 재시도에서 제외된다.
+에러 없이 «RequeueAfter»가 있으면 «Forget»으로 이전 시도의 rate-limit 상태를 비우고 지정 시간으로 예약한다. 이때 worker는 그 시간 동안 점유되지 않는다.
+484|case err != nil:
+…
+488|        c.Queue.AddWithOpts(priorityqueue.AddOpts{RateLimited: true, Priority: ptr.To(priority)}, req)
+…
+496|case result.RequeueAfter > 0:
+…
+502|    c.Queue.Forget(req)
+503|    c.Queue.AddWithOpts(priorityqueue.AddOpts{After: result.RequeueAfter, Priority: ptr.To(priority)}, req)
+---
+rollout-debug|관찰값에서 다음 확인으로
+«nodeName»이 비어 있고 «FailedScheduling»이 있으면 [[scheduler]]와 리소스 요청을 본다. 노드가 정해진 뒤 «ImagePullBackOff»가 나타나면 [[kubelet]]과 이미지 이벤트를 본다.
+컨테이너가 시작됐어도 «Ready=False»라면 [[probes]]로, «Ready=True»인데 Service 연결이 안 되면 [[endpoint-slice]]로 내려간다. 아래 명령에서 확인한 상태 한 가지를 기준으로 다음 관측을 고르자.
+</script>
 <script>
 const tracks = [
   { id: "go", title: "Go", prefix: "G", groups: { values: "값과 타입", concurrency: "동시성", runtime: "런타임과 진단" } },
@@ -609,6 +1017,15 @@ const sourceRoots = {
   "c:": "https://github.com/kubernetes/client-go/blob/v0.35.0/",
   "r:": "https://github.com/kubernetes-sigs/controller-runtime/blob/v0.23.0/",
 };
+function sourceUrl(path) {
+  const root = sourceRoots[path.slice(0, 2)];
+  return root ? root + path.slice(2) : path;
+}
+const readingGuides = new Map(document.querySelector("#reading-guide-data").textContent.trim().split("\n---\n").map(block => {
+  const [header, firstNote, secondNote, ...excerpt] = block.split("\n");
+  const [id, caption, path] = header.split("|");
+  return [id, { caption, path, notes: [firstNote, secondNote], excerpt }];
+}));
 const linkPattern = /\[\[([a-z-]+)\]\]/g;
 const byTrack = new Map(tracks.map(track => [track.id, []]));
 const byGroup = new Map([...groupInfo.keys()].map(id => [id, []]));
@@ -620,14 +1037,14 @@ const lessons = document.querySelector("#lesson-data").textContent.trim().split(
   const snippetIndex = rest.findIndex(line => /^>(go|sh)$/.test(line));
   const sources = (snippetIndex < 0 ? rest : rest.slice(0, snippetIndex)).map(line => {
     const [path, name] = line.split("|");
-    const root = sourceRoots[path.slice(0, 2)];
-    return { url: root ? root + path.slice(2) : path, name };
+    return { url: sourceUrl(path), name };
   });
-  const links = [...new Set([gist, reading, question, answer].flatMap(
+  const guide = readingGuides.get(id);
+  const links = [...new Set([gist, reading, question, answer, ...guide.notes].flatMap(
     field => [...field.matchAll(linkPattern)].map(match => match[1])
   ))];
   const lesson = {
-    id, group, title, minutes, gist, reading, question, answer, sources, links,
+    id, group, title, minutes, gist, reading, question, answer, sources, links, guide,
     number: group.track.prefix + String(trackLessons.length + 1).padStart(2, "0"),
     snippet: snippetIndex < 0 ? "" : rest.slice(snippetIndex + 1).join("\n"),
   };
@@ -759,7 +1176,7 @@ function renderHome() {
     </div>
     <div id="catalog"></div>
     <p class="edition">소스 기준 · Go 1.26.0 · Kubernetes 1.35.0 · client-go 0.35.0 · controller-runtime 0.23.0<br>
-      읽음 체크와 마지막 세션은 이 브라우저에 저장됩니다.</p>`;
+      읽음 체크와 마지막 세션은 이 브라우저에 저장됩니다. <a href="source-licenses.txt">소스 발췌 라이선스</a></p>`;
   const search = main.querySelector("#search");
   const unread = main.querySelector("#unread");
   search.value = filters.query;
@@ -805,7 +1222,8 @@ function renderCatalog() {
     if (filters.track && filters.track !== group.track.id) return "";
     const visible = groupLessons.filter(lesson => {
       const haystack = [lesson.title, lesson.id, lesson.number, group.name, group.track.title,
-        lesson.gist, lesson.reading, ...lesson.sources.map(source => source.name)].join(" ").toLowerCase();
+        lesson.gist, lesson.reading, lesson.guide.caption, ...lesson.guide.notes,
+        ...lesson.sources.map(source => source.name)].join(" ").toLowerCase();
       return (!filters.unread || !state.read.has(lesson.id)) && words.every(word => haystack.includes(word));
     });
     if (!visible.length) return "";
@@ -825,9 +1243,25 @@ function renderCatalog() {
 function adjacentLink(lesson, label) {
   return lesson ? `<a href="#${lesson.id}"><small>${label} · ${lesson.number}</small>${escapeHtml(lesson.title)}</a>` : "";
 }
+function renderExcerpt({ caption, path, excerpt }) {
+  const file = path.split("#")[0].split("/").pop();
+  const lines = excerpt.map(line => {
+    if (line === "…") return '<span class="excerpt-line excerpt-gap" data-line="">…</span>';
+    const separator = line.indexOf("|");
+    return `<span class="excerpt-line" data-line="${escapeHtml(line.slice(0, separator))}">${escapeHtml(line.slice(separator + 1))}</span>`;
+  }).join("\n");
+  return `<figure class="source-excerpt">
+    <figcaption><strong>${escapeHtml(caption)} 발췌</strong>
+      <a href="${escapeHtml(sourceUrl(path))}" target="_blank" rel="noopener noreferrer">${escapeHtml(file)} 원본 ↗</a>
+    </figcaption>
+    <pre tabindex="0" aria-label="${escapeHtml(caption)} 소스 발췌"><code>${lines}</code></pre>
+  </figure>`;
+}
 function renderLesson(lesson) {
   const { track } = lesson.group;
   const index = lessons.indexOf(lesson);
+  const guide = lesson.guide;
+  const example = lesson.snippet ? `<h3 class="example-heading">예제</h3><pre tabindex="0"><code>${escapeHtml(lesson.snippet)}</code></pre>` : "";
   const related = new Set([
     ...lesson.links,
     ...lessons.filter(candidate => candidate.links.includes(lesson.id)).map(candidate => candidate.id),
@@ -840,10 +1274,12 @@ function renderLesson(lesson) {
     <h1 id="page-title" tabindex="-1">${escapeHtml(lesson.title)}</h1>
     <section class="lesson-lead"><h2>핵심</h2><p>${format(lesson.gist)}</p></section>
     <section class="lesson-block"><h2>따라 읽기</h2><p>${format(lesson.reading)}</p>
+      ${guide.path ? renderExcerpt(guide) : `<h3 class="case-heading">${escapeHtml(guide.caption)}</h3>${example}`}
+      <ol class="reading-notes">${guide.notes.map(note => `<li>${format(note)}</li>`).join("")}</ol>
       <ul class="sources" aria-label="공식 문서와 소스">${lesson.sources.map(source =>
         `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.name)} ↗</a></li>`
       ).join("")}</ul>
-      ${lesson.snippet ? `<pre tabindex="0"><code>${escapeHtml(lesson.snippet)}</code></pre>` : ""}
+      ${guide.path ? example : ""}
     </section>
     <section class="lesson-block quiz"><h2>한 문제</h2><p>${format(lesson.question)}</p>
       <details><summary>답 보기</summary><p>${format(lesson.answer)}</p></details>
