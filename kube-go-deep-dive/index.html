@@ -133,7 +133,6 @@ pre code { background: none; padding: 0; }
 .source-excerpt figcaption a { text-underline-offset: .18em; font-family: var(--mono); }
 .source-excerpt pre { margin: 0; border-radius: 0; padding: .7rem .75rem; }
 .source-excerpt pre:focus-visible { outline: 2px solid #b6d592; outline-offset: -3px; }
-.excerpt-line::before { content: attr(data-line); display: inline-block; width: 4.1em; padding-right: .75em; color: #adc5b7; text-align: right; user-select: none; }
 .excerpt-gap { color: #adc5b7; }
 .reading-notes { margin: .7rem 0 0; padding-left: 1.25rem; line-height: 1.75; overflow-wrap: anywhere; }
 .reading-notes li + li { margin-top: .36rem; }
@@ -184,6 +183,7 @@ pre code { background: none; padding: 0; }
   .layout { display: block; }
 }
 </style>
+<link rel="stylesheet" href="questions.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -196,6 +196,51 @@ pre code { background: none; padding: 0; }
   <nav class="sidebar" id="sidebar" aria-label="세션 목차"></nav>
   <div class="main-shell"><main id="main" tabindex="-1"></main></div>
 </div>
+<dialog id="question-panel" aria-labelledby="question-title">
+  <header class="question-header">
+    <div>
+      <h2 id="question-title">질문 메모</h2>
+      <p id="question-lesson"></p>
+    </div>
+    <button type="button" class="question-button" data-action="close" aria-label="질문 메모 닫기" autofocus>닫기</button>
+  </header>
+  <div class="question-sync">
+    <div class="question-sync-row">
+      <span id="question-sync-status" role="status"></span>
+      <button type="button" class="question-button" data-action="connect" hidden>리뷰 폴더 연결</button>
+      <button type="button" class="question-button" data-action="refresh" hidden>답변 불러오기</button>
+    </div>
+    <p id="question-sync-help">Codex와 주고받을 질문은 <code>~/kube-go-deep-dive/review</code>에 저장할 수 있습니다.</p>
+    <details class="question-tools">
+      <summary>파일 가져오기·내보내기</summary>
+      <div>
+        <button type="button" class="question-button" data-action="export">질문 내보내기</button>
+        <button type="button" class="question-button" data-action="import">JSON 가져오기</button>
+        <button type="button" class="question-button" data-action="choose-folder" hidden>폴더 바꾸기</button>
+        <input type="file" id="question-import" accept=".json,application/json" hidden>
+      </div>
+    </details>
+  </div>
+  <div class="question-content">
+    <div class="question-scope">
+      <strong id="question-scope-label"></strong>
+      <button type="button" class="question-button" data-action="all" hidden>세션 질문 전체</button>
+    </div>
+    <pre id="question-quote" hidden></pre>
+    <div id="question-threads"></div>
+  </div>
+  <form id="question-form">
+    <div class="question-form-row">
+      <label id="question-compose-label" for="question-text">새 질문</label>
+      <button type="button" class="question-button" data-action="cancel-reply" hidden>추가 질문 취소</button>
+    </div>
+    <textarea id="question-text" rows="3" maxlength="8000" placeholder="어떤 부분이 궁금한가요?" required></textarea>
+    <div class="question-form-row">
+      <span id="question-form-status" role="status"></span>
+      <button type="submit" class="question-button question-primary">질문 저장</button>
+    </div>
+  </form>
+</dialog>
 <noscript>세션 이동과 읽음 체크를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 <script type="text/plain" id="lesson-data">
 slice|values|슬라이스는 어디까지 공유할까|5
@@ -1002,6 +1047,7 @@ rollout-debug|관찰값에서 다음 확인으로
 «nodeName»이 비어 있고 «FailedScheduling»이 있으면 [[scheduler]]와 리소스 요청을 본다. 노드가 정해진 뒤 «ImagePullBackOff»가 나타나면 [[kubelet]]과 이미지 이벤트를 본다.
 컨테이너가 시작됐어도 «Ready=False»라면 [[probes]]로, «Ready=True»인데 Service 연결이 안 되면 [[endpoint-slice]]로 내려간다. 아래 명령에서 확인한 상태 한 가지를 기준으로 다음 관측을 고르자.
 </script>
+<script src="questions.js"></script>
 <script>
 const tracks = [
   { id: "go", title: "Go", prefix: "G", groups: { values: "값과 타입", concurrency: "동시성", runtime: "런타임과 진단" } },
@@ -1096,6 +1142,7 @@ const sidebar = document.querySelector("#sidebar");
 const menuButton = document.querySelector("#menu");
 const filters = { track: "", query: "", unread: false };
 let currentLesson = null;
+const questions = createStudyQuestions(main, () => currentLesson, escapeHtml);
 function setMenu(open) {
   sidebar.dataset.open = String(open);
   menuButton.setAttribute("aria-expanded", String(open));
@@ -1243,12 +1290,15 @@ function renderCatalog() {
 function adjacentLink(lesson, label) {
   return lesson ? `<a href="#${lesson.id}"><small>${label} · ${lesson.number}</small>${escapeHtml(lesson.title)}</a>` : "";
 }
+function renderCodeLine(kind, number, content) {
+  return `<span class="question-code-line" data-line="${number}"><button type="button" class="question-line" data-question-anchor="${kind}:${number}" title="${number}줄 질문" aria-label="${number}줄 질문">${number}</button><span class="question-code-text">${escapeHtml(content)}</span></span>`;
+}
 function renderExcerpt({ caption, path, excerpt }) {
   const file = path.split("#")[0].split("/").pop();
   const lines = excerpt.map(line => {
-    if (line === "…") return '<span class="excerpt-line excerpt-gap" data-line="">…</span>';
+    if (line === "…") return '<span class="excerpt-gap">…</span>';
     const separator = line.indexOf("|");
-    return `<span class="excerpt-line" data-line="${escapeHtml(line.slice(0, separator))}">${escapeHtml(line.slice(separator + 1))}</span>`;
+    return renderCodeLine("source", Number(line.slice(0, separator)), line.slice(separator + 1));
   }).join("\n");
   return `<figure class="source-excerpt">
     <figcaption><strong>${escapeHtml(caption)} 발췌</strong>
@@ -1261,7 +1311,7 @@ function renderLesson(lesson) {
   const { track } = lesson.group;
   const index = lessons.indexOf(lesson);
   const guide = lesson.guide;
-  const example = lesson.snippet ? `<h3 class="example-heading">예제</h3><pre tabindex="0"><code>${escapeHtml(lesson.snippet)}</code></pre>` : "";
+  const example = lesson.snippet ? `<h3 class="example-heading">예제</h3><pre tabindex="0"><code>${lesson.snippet.split("\n").map((line, index) => renderCodeLine("example", index + 1, line)).join("\n")}</code></pre>` : "";
   const related = new Set([
     ...lesson.links,
     ...lessons.filter(candidate => candidate.links.includes(lesson.id)).map(candidate => candidate.id),
@@ -1270,10 +1320,13 @@ function renderLesson(lesson) {
     <nav class="breadcrumb" aria-label="현재 위치"><a href="#home">목차</a><span aria-hidden="true">/</span>
       <a href="#track-${track.id}">${track.title}</a><span aria-hidden="true">/</span><span>${lesson.group.name}</span>
     </nav>
-    <div class="lesson-meta"><span class="num">${lesson.number}</span> <span>${lesson.minutes}분</span></div>
+    <div class="lesson-meta"><span class="num">${lesson.number}</span> <span>${lesson.minutes}분</span>
+      <button type="button" class="question-button" data-question-anchor="lesson">질문 메모</button>
+    </div>
     <h1 id="page-title" tabindex="-1">${escapeHtml(lesson.title)}</h1>
     <section class="lesson-lead"><h2>핵심</h2><p>${format(lesson.gist)}</p></section>
     <section class="lesson-block"><h2>따라 읽기</h2><p>${format(lesson.reading)}</p>
+      ${guide.path || lesson.snippet ? '<p class="code-question-help">줄 번호를 눌러 질문을 남길 수 있습니다.</p>' : ""}
       ${guide.path ? renderExcerpt(guide) : `<h3 class="case-heading">${escapeHtml(guide.caption)}</h3>${example}`}
       <ol class="reading-notes">${guide.notes.map(note => `<li>${format(note)}</li>`).join("")}</ol>
       <ul class="sources" aria-label="공식 문서와 소스">${lesson.sources.map(source =>
@@ -1303,6 +1356,7 @@ function renderLesson(lesson) {
   });
 }
 function route(moveFocus) {
+  questions.close();
   const fragment = location.hash.slice(1);
   currentLesson = byId.get(fragment) || null;
   setMenu(false);
@@ -1320,6 +1374,7 @@ function route(moveFocus) {
     renderHome();
   }
   updateProgress();
+  questions.updateMarkers();
   window.scrollTo(0, 0);
   if (moveFocus) main.querySelector("#page-title").focus({ preventScroll: true });
 }
