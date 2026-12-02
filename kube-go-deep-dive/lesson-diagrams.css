@@ -1,0 +1,222 @@
+.lesson-diagram {
+  container-type: inline-size;
+  margin: .9rem 0 1.35rem;
+  padding: .9rem 1rem 1rem;
+  border: 1px solid #d3dfd5;
+  border-radius: 10px;
+  background: #fcfcf7;
+  break-inside: avoid;
+}
+.lesson-diagram figcaption {
+  margin: 0 0 .7rem;
+  color: var(--green-dark);
+  font-size: .86rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+.lesson-diagram [data-tone] {
+  --diagram-fill: #edf1eb;
+  --diagram-border: #cdd8ce;
+  --diagram-mark: #63796b;
+}
+.lesson-diagram [data-tone="good"] {
+  --diagram-fill: #e4efdb;
+  --diagram-border: #a8c79a;
+  --diagram-mark: #42724d;
+}
+.lesson-diagram [data-tone="wait"] {
+  --diagram-fill: #f6eddb;
+  --diagram-border: #dfc497;
+  --diagram-mark: #936320;
+}
+.lesson-diagram [data-tone="neutral"] {
+  --diagram-fill: #f1efe8;
+  --diagram-border: #dcd5c5;
+  --diagram-mark: #746b56;
+}
+.diagram-flow, .diagram-timeline, .diagram-memory, .diagram-cells {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diagram-flow {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: .95rem;
+}
+.diagram-step { position: relative; min-width: 0; }
+.diagram-step > div {
+  display: flex;
+  min-height: 3.45rem;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  padding: .35rem .52rem;
+  border: 1px solid var(--diagram-border);
+  border-radius: 6px;
+  background: var(--diagram-fill);
+}
+.diagram-step strong, .diagram-timeline strong {
+  color: #26372d;
+  font-size: .82rem;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.diagram-step span, .diagram-timeline span {
+  display: block;
+  margin-top: .18rem;
+  color: #495c51;
+  font-size: .75rem;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.diagram-step + .diagram-step::before {
+  content: "→";
+  position: absolute;
+  inset: 50% auto auto -.95rem;
+  width: .95rem;
+  transform: translateY(-50%);
+  color: #5e7163;
+  text-align: center;
+  font-size: .8rem;
+}
+.diagram-lanes, .diagram-bars, .diagram-memory dl { margin: 0; }
+.diagram-lanes > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+}
+.diagram-lanes > div + div { margin-top: .4rem; }
+.diagram-lanes dt {
+  color: #35483d;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.diagram-lanes dd { min-width: 0; margin: 0; }
+.diagram-timeline { display: flex; align-items: flex-start; }
+.diagram-timeline li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 1.25rem .5rem 0 0;
+  border-top: 2px solid #afc0b1;
+}
+.diagram-timeline li:last-child { border-image: linear-gradient(90deg, #afc0b1, transparent) 1; }
+.diagram-timeline li::before {
+  content: "";
+  position: absolute;
+  top: -.33rem;
+  left: 0;
+  width: .65rem;
+  height: .65rem;
+  border: 2px solid #fcfcf7;
+  border-radius: 50%;
+  background: var(--diagram-mark);
+  box-shadow: 0 0 0 1px var(--diagram-mark);
+}
+.diagram-timeline strong {
+  display: block;
+  width: fit-content;
+  padding: .13rem .35rem;
+  border: 1px solid var(--diagram-border);
+  border-radius: 5px;
+  background: var(--diagram-fill);
+}
+.diagram-timeline span { margin-top: .25rem; }
+.diagram-bars > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: .55rem;
+}
+.diagram-bars > div + div { margin-top: .5rem; }
+.diagram-bars dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  margin: 0;
+  color: #35483d;
+  font-size: .78rem;
+}
+.diagram-bar-track {
+  height: .56rem;
+  border-radius: 6px;
+  background: #e8ede5;
+}
+.diagram-bar-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--diagram-mark);
+}
+.reader .diagram-note { margin-top: .5rem; color: var(--soft); font-size: .73rem; }
+.diagram-memory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.diagram-memory > li {
+  min-width: 0;
+  padding: .58rem .65rem;
+  border: 1px solid #d5ded4;
+  border-radius: 6px;
+  background: #f5f7ef;
+}
+.diagram-memory > li > strong { color: #35483d; font-size: .77rem; }
+.diagram-array-row {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  align-items: end;
+  gap: .4rem;
+  margin-top: .38rem;
+}
+.diagram-array-row dt { align-self: end; margin-bottom: .18rem; }
+.diagram-array-row dd { display: flex; align-items: end; gap: .55rem; min-width: 0; margin: 0; }
+.diagram-array-row dd div { min-width: 0; }
+.diagram-memory code { font-size: .77rem; white-space: normal; overflow-wrap: anywhere; }
+.diagram-pointer { margin-bottom: .25rem; color: #5e7163; font-size: .84rem; }
+.diagram-array-row dd div > span { display: block; margin-bottom: .15rem; color: var(--soft); font-size: .7rem; }
+.diagram-cells {
+  display: flex;
+  width: fit-content;
+  overflow: hidden;
+  border: 1px solid var(--diagram-border);
+  border-radius: 4px;
+  background: var(--diagram-fill);
+}
+.diagram-cells li {
+  min-width: 1.62rem;
+  padding: .25rem .28rem;
+  color: #26372d;
+  font: .76rem var(--mono);
+  text-align: center;
+}
+.diagram-cells li + li { border-left: 1px solid var(--diagram-border); }
+@container (max-width: 515px) {
+  .diagram-lanes > div { grid-template-columns: 1fr; gap: .25rem; }
+  .diagram-lanes > div + div { margin-top: .65rem; }
+  .diagram-flow:has(> :nth-child(3)) { grid-auto-flow: row; gap: .9rem; }
+  .diagram-flow:has(> :nth-child(3)) .diagram-step + .diagram-step::before {
+    content: "↓";
+    inset: -.9rem auto auto .65rem;
+    transform: none;
+  }
+  .diagram-flow:has(> :nth-child(3)) .diagram-step > div { min-height: 2.35rem; }
+  .diagram-timeline { display: block; }
+  .diagram-timeline li {
+    padding: 0 0 .72rem .95rem;
+    border: 0;
+    border-left: 2px solid #afc0b1;
+  }
+  .diagram-timeline li:last-child { padding-bottom: 0; border-image: linear-gradient(#afc0b1, transparent) 1; }
+  .diagram-timeline li::before { top: .32rem; left: -.4rem; }
+  .diagram-bars > div { grid-template-columns: 1fr; gap: .26rem; }
+}
+@container (max-width: 360px) {
+  .diagram-memory { grid-template-columns: 1fr; }
+  .diagram-bars dd { grid-template-columns: minmax(0, 1fr) auto; }
+}

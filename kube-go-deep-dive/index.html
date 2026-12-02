@@ -184,6 +184,7 @@ pre code { background: none; padding: 0; }
 }
 </style>
 <link rel="stylesheet" href="questions.css?v=public">
+<link rel="stylesheet" href="lesson-diagrams.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -1026,6 +1027,7 @@ rollout-debug|관찰값에서 다음 확인으로
 컨테이너가 시작됐어도 «Ready=False»라면 [[probes]]로, «Ready=True»인데 Service 연결이 안 되면 [[endpoint-slice]]로 내려간다. 아래 명령에서 확인한 상태 한 가지를 기준으로 다음 관측을 고르자.
 </script>
 <script src="questions.js?v=public"></script>
+<script src="lesson-diagrams.js"></script>
 <script>
 const tracks = [
   { id: "go", title: "Go", prefix: "G", groups: { values: "값과 타입", concurrency: "동시성", runtime: "런타임과 진단" } },
@@ -1303,6 +1305,7 @@ function renderLesson(lesson) {
     </div>
     <h1 id="page-title" tabindex="-1">${escapeHtml(lesson.title)}</h1>
     <section class="lesson-lead"><h2>핵심</h2><p>${format(lesson.gist)}</p></section>
+    ${renderLessonDiagram(lesson.id, escapeHtml)}
     <section class="lesson-block"><h2>따라 읽기</h2><p>${format(lesson.reading)}</p>
       ${guide.path || lesson.snippet ? '<p class="code-question-help">줄 번호를 눌러 질문을 남길 수 있습니다.</p>' : ""}
       ${guide.path ? renderExcerpt(guide) : `<h3 class="case-heading">${escapeHtml(guide.caption)}</h3>${example}`}
