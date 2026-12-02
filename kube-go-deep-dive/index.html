@@ -204,42 +204,20 @@ pre code { background: none; padding: 0; }
     </div>
     <button type="button" class="question-button" data-action="close" aria-label="질문 메모 닫기" autofocus>닫기</button>
   </header>
-  <div class="question-sync">
-    <div class="question-sync-row">
-      <span id="question-sync-status" role="status"></span>
-      <button type="button" class="question-button" data-action="connect" hidden>리뷰 폴더 연결</button>
-      <button type="button" class="question-button" data-action="refresh" hidden>답변 불러오기</button>
-    </div>
-    <p id="question-sync-help">Codex와 주고받을 질문은 <code>~/kube-go-deep-dive/review</code>에 저장할 수 있습니다.</p>
-    <details class="question-tools">
-      <summary>파일 가져오기·내보내기</summary>
-      <div>
-        <button type="button" class="question-button" data-action="export">질문 내보내기</button>
-        <button type="button" class="question-button" data-action="import">JSON 가져오기</button>
-        <button type="button" class="question-button" data-action="choose-folder" hidden>폴더 바꾸기</button>
-        <input type="file" id="question-import" accept=".json,application/json" hidden>
-      </div>
-    </details>
-  </div>
   <div class="question-content">
     <div class="question-scope">
       <strong id="question-scope-label"></strong>
-      <button type="button" class="question-button" data-action="all" hidden>세션 질문 전체</button>
+      <button type="button" class="question-button" data-action="all" hidden>세션 전체</button>
     </div>
     <pre id="question-quote" hidden></pre>
-    <div id="question-threads"></div>
+    <p class="question-visibility">공개 질문과 답변 · 작성하려면 GitHub 로그인</p>
+    <p id="question-status" role="status" hidden></p>
+    <div class="giscus"></div>
+    <nav class="question-links" aria-label="GitHub Discussions">
+      <a id="question-on-github" href="https://github.com/ToySin/ToySin.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub에서 보기 ↗</a>
+      <a id="question-new-on-github" href="https://github.com/ToySin/ToySin.github.io/discussions/new?category=q-a" target="_blank" rel="noopener noreferrer" hidden>GitHub에서 작성 ↗</a>
+    </nav>
   </div>
-  <form id="question-form">
-    <div class="question-form-row">
-      <label id="question-compose-label" for="question-text">새 질문</label>
-      <button type="button" class="question-button" data-action="cancel-reply" hidden>추가 질문 취소</button>
-    </div>
-    <textarea id="question-text" rows="3" maxlength="8000" placeholder="어떤 부분이 궁금한가요?" required></textarea>
-    <div class="question-form-row">
-      <span id="question-form-status" role="status"></span>
-      <button type="submit" class="question-button question-primary">질문 저장</button>
-    </div>
-  </form>
 </dialog>
 <noscript>세션 이동과 읽음 체크를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 <script type="text/plain" id="lesson-data">
@@ -1142,7 +1120,7 @@ const sidebar = document.querySelector("#sidebar");
 const menuButton = document.querySelector("#menu");
 const filters = { track: "", query: "", unread: false };
 let currentLesson = null;
-const questions = createStudyQuestions(main, () => currentLesson, escapeHtml);
+const questions = createStudyQuestions(main, () => currentLesson);
 function setMenu(open) {
   sidebar.dataset.open = String(open);
   menuButton.setAttribute("aria-expanded", String(open));
@@ -1357,7 +1335,8 @@ function renderLesson(lesson) {
 }
 function route(moveFocus) {
   questions.close();
-  const fragment = location.hash.slice(1);
+  const linkedQuestion = questions.linkedContext();
+  const fragment = linkedQuestion?.lessonId || location.hash.slice(1);
   currentLesson = byId.get(fragment) || null;
   setMenu(false);
   if (currentLesson) {
@@ -1374,9 +1353,9 @@ function route(moveFocus) {
     renderHome();
   }
   updateProgress();
-  questions.updateMarkers();
   window.scrollTo(0, 0);
   if (moveFocus) main.querySelector("#page-title").focus({ preventScroll: true });
+  if (currentLesson && linkedQuestion) questions.openLinked(linkedQuestion.anchor);
 }
 
 document.querySelector(".skip").addEventListener("click", event => {
