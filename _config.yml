@@ -231,6 +231,7 @@ exclude:
   - docs
   - tools
   - README.md
+  - AGENTS.md
   - LICENSE
   - purgecss.js
   - "*.config.js"
